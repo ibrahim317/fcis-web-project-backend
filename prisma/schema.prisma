@@ -1,13 +1,120 @@
 // This is your Prisma schema file,
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
   provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum OrderStatus {
+  PENDING
+  SHIPPED
+  DELIVERED
+  PAID
+}
+
+// ---------------------------------------------------------------------------
+// Models
+// ---------------------------------------------------------------------------
+
+model User {
+  id         Int      @id @default(autoincrement())
+  name       String
+  email      String   @unique
+  password   String
+  phone      String
+  address    String
+  role       Int      @default(0)
+  created_at DateTime @default(now()) @map("created_at")
+  updated_at DateTime @updatedAt @map("updated_at")
+
+  cart   Cart?
+  orders Order[]
+
+  @@map("users")
+}
+
+model Category {
+  id          Int       @id @default(autoincrement())
+  name        String
+  description String
+  created_at  DateTime  @default(now()) @map("created_at")
+
+  products Product[]
+
+  @@map("categories")
+}
+
+model Product {
+  id             Int      @id @default(autoincrement())
+  name           String
+  description    String
+  price          Float
+  stock_quantity Int      @map("stock_quantity")
+  image_url      String   @map("image_url")
+  category_id    Int      @map("category_id")
+  created_at     DateTime @default(now()) @map("created_at")
+
+  category   Category    @relation(fields: [category_id], references: [id])
+  cart_items CartItem[]
+  order_items OrderItem[]
+
+  @@map("products")
+}
+
+model Cart {
+  id         Int      @id @default(autoincrement())
+  user_id    Int      @unique @map("user_id")
+  created_at DateTime @default(now()) @map("created_at")
+
+  user  User       @relation(fields: [user_id], references: [id])
+  items CartItem[]
+
+  @@map("carts")
+}
+
+model CartItem {
+  id         Int @id @default(autoincrement())
+  cart_id    Int @map("cart_id")
+  product_id Int @map("product_id")
+  quantity   Int
+
+  cart    Cart    @relation(fields: [cart_id], references: [id])
+  product Product @relation(fields: [product_id], references: [id])
+
+  @@map("cart_items")
+}
+
+model Order {
+  id          Int         @id @default(autoincrement())
+  user_id     Int         @map("user_id")
+  total_price Float       @map("total_price")
+  status      OrderStatus @default(PENDING)
+  address     String
+  created_at  DateTime    @default(now()) @map("created_at")
+
+  user  User        @relation(fields: [user_id], references: [id])
+  items OrderItem[]
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id         Int   @id @default(autoincrement())
+  order_id   Int   @map("order_id")
+  product_id Int   @map("product_id")
+  quantity   Int
+  price      Float
+
+  order   Order   @relation(fields: [order_id], references: [id])
+  product Product @relation(fields: [product_id], references: [id])
+
+  @@map("order_items")
 }

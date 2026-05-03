@@ -1,15 +1,16 @@
-// server.js
-require('dotenv').config(); // Secure DB access info 
+require('dotenv').config();
 const express = require('express');
+const authRoutes = require('./routes/auth.routes');
+
 const app = express();
 
-// Configure middlewares [cite: 110]
-app.use(express.json()); 
+app.use(express.json());
 
-// Base endpoint check [cite: 109]
 app.get('/', (req, res) => {
-  res.status(200).json({ message: "Server is running successfully!" });
+  res.status(200).json({ message: 'Server is running successfully!' });
 });
+
+app.use('/api/auth', authRoutes);
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
