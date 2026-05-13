@@ -28,7 +28,16 @@ const login = async ({ email, password }) => {
   if (!match) throw makeError('Invalid email or password', 401);
 
   const token = generateToken({ id: user.id, role: user.role });
-  return { token };
+  const { password: _, ...userData } = user;
+  return { 
+    token, 
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role
+    }
+  };
 };
 
 module.exports = { register, login };
