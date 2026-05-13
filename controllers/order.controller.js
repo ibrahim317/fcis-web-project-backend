@@ -2,8 +2,8 @@ const orderService = require('../services/order.service');
 
 const createOrder = async (req, res) => {
   try {
-    const { address } = req.body;
-    const order = await orderService.createOrder(req.user.id, { address });
+    const { address, items } = req.body;
+    const order = await orderService.createOrder(req.user.id, { address, items });
     res.status(201).json(order);
   } catch (error) {
     res.status(400).json({ error: error.message });

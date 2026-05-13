@@ -35,7 +35,6 @@ model User {
   created_at DateTime @default(now()) @map("created_at")
   updated_at DateTime @updatedAt @map("updated_at")
 
-  cart   Cart?
   orders Order[]
 
   @@map("users")
@@ -63,33 +62,9 @@ model Product {
   created_at     DateTime @default(now()) @map("created_at")
 
   category   Category    @relation(fields: [category_id], references: [id])
-  cart_items CartItem[]
   order_items OrderItem[]
 
   @@map("products")
-}
-
-model Cart {
-  id         Int      @id @default(autoincrement())
-  user_id    Int      @unique @map("user_id")
-  created_at DateTime @default(now()) @map("created_at")
-
-  user  User       @relation(fields: [user_id], references: [id])
-  items CartItem[]
-
-  @@map("carts")
-}
-
-model CartItem {
-  id         Int @id @default(autoincrement())
-  cart_id    Int @map("cart_id")
-  product_id Int @map("product_id")
-  quantity   Int
-
-  cart    Cart    @relation(fields: [cart_id], references: [id])
-  product Product @relation(fields: [product_id], references: [id])
-
-  @@map("cart_items")
 }
 
 model Order {
