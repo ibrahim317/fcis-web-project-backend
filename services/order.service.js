@@ -130,6 +130,36 @@ const getAllOrders = async () => {
 };
 
 const updateOrderStatus = async (orderId, status) => {
+  if (status === 'CANCELLED') {
+    const order = await prisma.order.findUnique({
+      where: { id: parseInt(orderId) },
+      include: { items: true }
+    });
+
+    if (!order) throw new Error('Order not found');
+    if (order.status === 'CANCELLED') return order;
+
+    return prisma.$transaction(async (tx) => {
+      const updatedOrder = await tx.order.update({
+        where: { id: parseInt(orderId) },
+        data: { status },
+      });
+
+      for (const item of order.items) {
+        await tx.product.update({
+          where: { id: item.product_id },
+          data: {
+            stock_quantity: {
+              increment: item.quantity,
+            },
+          },
+        });
+      }
+
+      return updatedOrder;
+    });
+  }
+
   return prisma.order.update({
     where: { id: parseInt(orderId) },
     data: { status },
