@@ -1,52 +1,52 @@
 const productService = require('../services/product.service');
 
-const getAllProducts = async (req, res) => {
+const getAllProducts = async (req, res, next) => {
   try {
     const products = await productService.getAllProducts(req.query);
     res.json(products);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    next(error);
   }
 };
 
-const getProductById = async (req, res) => {
+const getProductById = async (req, res, next) => {
   try {
     const product = await productService.getProductById(req.params.id);
     if (!product) return res.status(404).json({ error: 'Product not found' });
     res.json(product);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    next(error);
   }
 };
 
-const createProduct = async (req, res) => {
+const createProduct = async (req, res, next) => {
   try {
     const product = await productService.createProduct(req.body);
     res.status(201).json(product);
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    next(error);
   }
 };
 
-const updateProduct = async (req, res) => {
+const updateProduct = async (req, res, next) => {
   try {
     const product = await productService.updateProduct(req.params.id, req.body);
     res.json(product);
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    next(error);
   }
 };
 
-const deleteProduct = async (req, res) => {
+const deleteProduct = async (req, res, next) => {
   try {
     await productService.deleteProduct(req.params.id);
     res.status(204).send();
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    next(error);
   }
 };
 
-const checkStock = async (req, res) => {
+const checkStock = async (req, res, next) => {
   try {
     const { items } = req.body;
 
@@ -88,7 +88,7 @@ const checkStock = async (req, res) => {
 
     res.json({ hasIssues: issues.length > 0, issues });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    next(error);
   }
 };
 

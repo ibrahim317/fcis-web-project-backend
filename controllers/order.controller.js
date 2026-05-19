@@ -1,25 +1,25 @@
 const orderService = require('../services/order.service');
 
-const createOrder = async (req, res) => {
+const createOrder = async (req, res, next) => {
   try {
     const { address, items } = req.body;
     const order = await orderService.createOrder(req.user.id, { address, items });
     res.status(201).json(order);
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    next(error);
   }
 };
 
-const getMyOrders = async (req, res) => {
+const getMyOrders = async (req, res, next) => {
   try {
     const orders = await orderService.getOrdersByUser(req.user.id);
     res.json(orders);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    next(error);
   }
 };
 
-const getOrderById = async (req, res) => {
+const getOrderById = async (req, res, next) => {
   try {
     const order = await orderService.getOrderById(
       req.params.id,
@@ -28,26 +28,31 @@ const getOrderById = async (req, res) => {
     );
     res.json(order);
   } catch (error) {
-    res.status(error.message === 'Unauthorized' ? 403 : 404).json({ error: error.message });
+    if (error.message === 'Unauthorized') {
+      error.status = 403;
+    } else if (error.message === 'Order not found') {
+      error.status = 404;
+    }
+    next(error);
   }
 };
 
-const getAllOrders = async (req, res) => {
+const getAllOrders = async (req, res, next) => {
   try {
     const orders = await orderService.getAllOrders();
     res.json(orders);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    next(error);
   }
 };
 
-const updateOrderStatus = async (req, res) => {
+const updateOrderStatus = async (req, res, next) => {
   try {
     const { status } = req.body;
     const order = await orderService.updateOrderStatus(req.params.id, status);
     res.json(order);
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    next(error);
   }
 };
 
