@@ -36,7 +36,8 @@ model User {
   created_at DateTime @default(now()) @map("created_at")
   updated_at DateTime @updatedAt @map("updated_at")
 
-  orders Order[]
+  orders    Order[]
+  feedbacks Feedback[]
 
   @@map("users")
 }
@@ -76,10 +77,25 @@ model Order {
   address     String?
   created_at  DateTime    @default(now()) @map("created_at")
 
-  user  User        @relation(fields: [user_id], references: [id])
-  items OrderItem[]
+  user     User        @relation(fields: [user_id], references: [id])
+  items    OrderItem[]
+  feedback Feedback?
 
   @@map("orders")
+}
+
+model Feedback {
+  id         Int      @id @default(autoincrement())
+  rating     Int
+  comment    String?
+  user_id    Int      @map("user_id")
+  order_id   Int      @unique @map("order_id")
+  created_at DateTime @default(now()) @map("created_at")
+
+  user  User  @relation(fields: [user_id], references: [id])
+  order Order @relation(fields: [order_id], references: [id])
+
+  @@map("feedbacks")
 }
 
 model OrderItem {
