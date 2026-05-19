@@ -5,7 +5,7 @@ const authService = require('../services/auth.service');
 jest.mock('../services/auth.service');
 
 describe('Auth Controller', () => {
-  let req, res;
+  let req, res, next;
 
   beforeEach(() => {
     req = { body: {} };
@@ -13,27 +13,28 @@ describe('Auth Controller', () => {
       status: jest.fn().mockReturnThis(),
       json: jest.fn(),
     };
+    next = jest.fn();
     jest.clearAllMocks();
   });
 
   describe('register', () => {
     it('should return 400 if name is missing', async () => {
       req.body = { email: 'test@test.com', password: 'password' };
-      await authController.register(req, res);
+      await authController.register(req, res, next);
       expect(res.status).toHaveBeenCalledWith(400);
       expect(res.json).toHaveBeenCalledWith({ message: 'name, email, and password are required' });
     });
 
     it('should return 400 if email is missing', async () => {
       req.body = { name: 'Test', password: 'password' };
-      await authController.register(req, res);
+      await authController.register(req, res, next);
       expect(res.status).toHaveBeenCalledWith(400);
       expect(res.json).toHaveBeenCalledWith({ message: 'name, email, and password are required' });
     });
 
     it('should return 400 if password is missing', async () => {
       req.body = { name: 'Test', email: 'test@test.com' };
-      await authController.register(req, res);
+      await authController.register(req, res, next);
       expect(res.status).toHaveBeenCalledWith(400);
       expect(res.json).toHaveBeenCalledWith({ message: 'name, email, and password are required' });
     });
@@ -44,7 +45,7 @@ describe('Auth Controller', () => {
       const mockResult = { id: 1, name: 'Test', email: 'test@test.com' };
       authService.register.mockResolvedValue(mockResult);
 
-      await authController.register(req, res);
+      await authController.register(req, res, next);
 
       expect(res.status).toHaveBeenCalledWith(201);
       expect(res.json).toHaveBeenCalledWith({
@@ -59,17 +60,16 @@ describe('Auth Controller', () => {
       error.status = 409;
       authService.register.mockRejectedValue(error);
 
-      await authController.register(req, res);
+      await authController.register(req, res, next);
 
-      expect(res.status).toHaveBeenCalledWith(409);
-      expect(res.json).toHaveBeenCalledWith({ message: 'Email already in use' });
+      expect(next).toHaveBeenCalledWith(error);
     });
   });
 
   describe('login', () => {
     it('should return 400 if email or password is missing', async () => {
       req.body = { email: 'test@test.com' };
-      await authController.login(req, res);
+      await authController.login(req, res, next);
       expect(res.status).toHaveBeenCalledWith(400);
       expect(res.json).toHaveBeenCalledWith({ message: 'email and password are required' });
     });
@@ -79,7 +79,7 @@ describe('Auth Controller', () => {
       const mockResult = { token: 'mock-token', user: { id: 1, email: 'test@test.com' } };
       authService.login.mockResolvedValue(mockResult);
 
-      await authController.login(req, res);
+      await authController.login(req, res, next);
 
       expect(res.status).toHaveBeenCalledWith(200);
       expect(res.json).toHaveBeenCalledWith(mockResult);
@@ -91,10 +91,9 @@ describe('Auth Controller', () => {
       error.status = 401;
       authService.login.mockRejectedValue(error);
 
-      await authController.login(req, res);
+      await authController.login(req, res, next);
 
-      expect(res.status).toHaveBeenCalledWith(401);
-      expect(res.json).toHaveBeenCalledWith({ message: 'Invalid email or password' });
+      expect(next).toHaveBeenCalledWith(error);
     });
   });
 });
