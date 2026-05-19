@@ -9,8 +9,9 @@ const createOrder = async (userId, { address, items }) => {
     // Client-side cart provided items
     // We need to fetch product details to get current prices and stock
     for (const item of items) {
-      const product = await prisma.product.findUnique({ where: { id: item.id } });
-      if (!product) throw new Error(`Product not found: ${item.id}`);
+      const productId = parseInt(item.product_id || item.id);
+      const product = await prisma.product.findUnique({ where: { id: productId } });
+      if (!product) throw new Error(`Product not found: ${productId}`);
       orderItems.push({
         product_id: product.id,
         quantity: item.quantity,

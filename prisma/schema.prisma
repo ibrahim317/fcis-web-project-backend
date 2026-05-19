@@ -73,7 +73,7 @@ model Order {
   user_id     Int         @map("user_id")
   total_price Float       @map("total_price")
   status      OrderStatus @default(PENDING)
-  address     String
+  address     String?
   created_at  DateTime    @default(now()) @map("created_at")
 
   user  User        @relation(fields: [user_id], references: [id])
